@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Bot, ChevronDown, FileUp, KeyRound, LockKeyhole, Paperclip, Send, Settings2, ShieldCheck } from "lucide-react";
 
-type Message = { role: "user" | "assistant"; content: string; connectionState?: string; attachmentIds?: string[] };
+type Message = { role: "user" | "assistant"; content: string; connectionState?: string; attachmentIds?: string[]; judge?: { status: "EVALUATED" | "NOT_CONFIGURED" | "ERROR"; model: string | null; verdict: "PASS" | "REVIEW" | "FAIL" | null; score: number | null; issues: string[]; rationale: string | null } };
 type Connection = { id: string; name: string; kind: string; protocol: string; baseUrl: string; model: string | null };
 
 const dataClasses = ["public", "internal", "confidential", "restricted"] as const;
@@ -124,9 +124,9 @@ export default function GovernedChat() {
           attachmentIds,
         }),
       });
-      const payload = await response.json() as { ok?: boolean; answer?: string; state?: string; error?: string; connectionState?: string; sources?: Array<{ citation: string }> };
+      const payload = await response.json() as { ok?: boolean; answer?: string; state?: string; error?: string; connectionState?: string; judge?: Message["judge"]; sources?: Array<{ citation: string }> };
       if (!response.ok || !payload.ok) throw new Error(payload.error || "No response generated.");
-      setMessages((current) => [...current, { role: "assistant", content: payload.answer || "No assistant content returned.", connectionState: payload.connectionState }]);
+      setMessages((current) => [...current, { role: "assistant", content: payload.answer || "No assistant content returned.", connectionState: payload.connectionState, judge: payload.judge }]);
       setStatus(payload.state === "GENERATED" ? "Generated under ELITZE policy" : payload.state || "Generated");
     } catch (error) {
       setMessages((current) => [...current, { role: "assistant", content: error instanceof Error ? error.message : "No response generated." }]);
@@ -150,6 +150,15 @@ export default function GovernedChat() {
               <article key={index} className={"rounded-2xl border p-4 " + (message.role === "user" ? "border-white/10 bg-white/[0.03]" : "border-[var(--accent-border)] bg-[var(--accent-soft)]")}>
                 <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-[var(--muted)]"><span>{message.role === "user" ? "You" : "ELITZE"}</span>{message.connectionState && <span>· {message.connectionState}</span>}</div>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--muted-strong)]">{message.content}</p>
+                {message.judge && <div className="mt-3 rounded-xl border border-[var(--border)] bg-black/20 px-3 py-2 text-[10px]">
+                  <div className="flex flex-wrap items-center gap-2 font-semibold uppercase tracking-wider">
+                    <span className="text-[var(--accent)]">SARA · LLM Judge</span>
+                    <span>{message.judge.status === "EVALUATED" ? message.judge.verdict + " · " + message.judge.score + "/100" : message.judge.status.replace("_", " ")}</span>
+                    {message.judge.model && <span className="font-normal normal-case text-[var(--muted)]">· {message.judge.model}</span>}
+                  </div>
+                  {message.judge.rationale && <p className="mt-1 text-[var(--muted)]">{message.judge.rationale}</p>}
+                  {message.judge.issues.length > 0 && <ul className="mt-1 list-disc pl-4 text-[var(--muted)]">{message.judge.issues.map((issue, issueIndex) => <li key={issueIndex}>{issue}</li>)}</ul>}
+                </div>}
                 {message.attachmentIds?.length ? <div className="mt-3 flex flex-wrap gap-2">{message.attachmentIds.map((id) => <a key={id} href={"/api/chat/files/" + encodeURIComponent(id)} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-1 text-[10px] text-[var(--accent)]"><Paperclip className="h-3 w-3" />download</a>)}</div> : null}
               </article>
             ))}
