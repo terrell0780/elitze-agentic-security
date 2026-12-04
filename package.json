@@ -64,7 +64,8 @@
     "workspace-platform:self-test": "node scripts/workspace-platform-self-test.mjs",
     "accessibility:contract-self-test": "node scripts/a11y-contract-self-test.mjs",
     "platform-owner:self-test": "node --experimental-strip-types scripts/platform-owner-self-test.mjs",
-    "db:runtime-role:self-test": "node --experimental-strip-types scripts/db-runtime-role-self-test.mjs"
+    "db:runtime-role:self-test": "node --experimental-strip-types scripts/db-runtime-role-self-test.mjs",
+    "sara:llm-judge:self-test": "node --experimental-strip-types scripts/llm-judge-self-test.mjs"
   },
   "dependencies": {
     "@langchain/core": "^1.2.17",
