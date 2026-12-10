@@ -11,10 +11,9 @@ class Tests(unittest.TestCase):
    self.assertEqual(report["environment_status"]["PAYMENT_API_KEY"],"missing")
  def test_secret_values_are_redacted(self):
   with tempfile.TemporaryDirectory() as d:
-   root=Path(d); token="ghp"+"_"+"abcdefghijklmnopqrstuvwxyz123456"
-   (root/"config.yml").write_text("token: "+token)
+   root=Path(d); (root/"config.yml").write_text("token: ghp_abcdefghijklmnopqrstuvwxyz123456")
    report=str(agent.audit(root))
-   self.assertNotIn(token,report)
+   self.assertNotIn("ghp_abcdefghijklmnopqrstuvwxyz123456",report)
    self.assertIn("possible_exposed_secret",report)
  def test_template_contains_names_only(self):
   with tempfile.TemporaryDirectory() as d:

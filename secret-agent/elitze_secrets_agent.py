@@ -5,7 +5,7 @@ import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 
 SKIP_DIRS={".git",".next","node_modules","vendor","dist","build",".venv","__pycache__"}
-CONFIG_SUFFIXES={".env",".yaml",".yml",".json",".toml",".ini",".cfg"}
+CONFIG_SUFFIXES={".yaml",".yml",".json",".toml",".ini",".cfg",".js",".jsx",".ts",".tsx",".mjs",".cjs",".py",".go",".rs",".java",".rb",".php",".sh",".bash",".tf",".hcl",".properties",".conf"}
 SECRET_FILE=re.compile(r"(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|credentials(\..*)?|secrets(\..*)?)$",re.I)
 PLACEHOLDER=re.compile(r"^(|changeme|change-me|replace[-_ ]?me|your[-_ ].*|example|placeholder|todo|null|none)$",re.I)
 REF_PATTERNS=[
@@ -32,7 +32,7 @@ def project_files(root):
   for name in names:
    p=Path(base)/name; rel=p.relative_to(root).as_posix()
    if p.is_symlink(): continue
-   if p.suffix.lower() in CONFIG_SUFFIXES or name in {"Dockerfile","Containerfile"} or rel.startswith(".github/workflows/"):
+   if name.startswith(".env") or p.suffix.lower() in CONFIG_SUFFIXES or name in {"Dockerfile","Containerfile"} or rel.startswith(".github/workflows/"):
     yield p,rel
 
 def env_pairs(text):
