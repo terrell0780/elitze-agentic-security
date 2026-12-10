@@ -6,7 +6,7 @@ from pathlib import Path
 
 SKIP_DIRS={".git",".next","node_modules","vendor","dist","build",".venv","__pycache__"}
 CONFIG_SUFFIXES={".yaml",".yml",".json",".toml",".ini",".cfg",".js",".jsx",".ts",".tsx",".mjs",".cjs",".py",".go",".rs",".java",".rb",".php",".sh",".bash",".tf",".hcl",".properties",".conf"}
-SECRET_FILE=re.compile(r"(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|credentials(\..*)?|secrets(\..*)?)$",re.I)
+SECRET_FILE=re.compile(r"(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|jks|keystore)|credentials\.(json|ya?ml|toml|env)|secrets\.(json|ya?ml|toml|env))$",re.I)
 PLACEHOLDER=re.compile(r"^(|changeme|change-me|replace[-_ ]?me|your[-_ ].*|example|placeholder|todo|null|none)$",re.I)
 REF_PATTERNS=[
  re.compile(r"""process\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[['"]([A-Za-z_][A-Za-z0-9_]*)['"]\])"""),
