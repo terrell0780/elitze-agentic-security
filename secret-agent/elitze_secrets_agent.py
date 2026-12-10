@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local-first API/secrets integration audit. Values never enter reports."""
 from __future__ import annotations
-import argparse, json, os, re, subprocess, sys
+import argparse, getpass, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 SKIP_DIRS={".git",".next","node_modules","vendor","dist","build",".venv","__pycache__"}
@@ -89,6 +89,45 @@ def write_template(report,output,force=False):
  try: output.chmod(0o600)
  except OSError: pass
 
+
+def configure_secret(root,name,target,value):
+    """Write one secret to an ignored local dotenv file after explicit CLI confirmation."""
+    if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,}",name) or name.startswith("NEXT_PUBLIC_"):
+        raise ValueError("Only uppercase server-side variable names are accepted.")
+    candidate=root/target
+    if candidate.is_symlink(): raise ValueError("Target is a symlink.")
+    destination=candidate.resolve()
+    if not destination.is_relative_to(root):
+        raise ValueError("Target escapes project root or is a symlink.")
+    rel=destination.relative_to(root).as_posix()
+    ignored=git(root,"check-ignore","-q",rel)
+    if ignored.returncode!=0:
+        raise ValueError("Target is not excluded by .gitignore.")
+    tracked=git(root,"ls-files","--error-unmatch",rel)
+    if tracked.returncode==0:
+        raise ValueError("Target is already tracked by Git.")
+    if not value or "\n" in value or "\r" in value:
+        raise ValueError("Credential must be non-empty and single-line.")
+    existing=destination.read_text(encoding="utf-8") if destination.exists() else ""
+    encoded=value if re.fullmatch(r"[A-Za-z0-9_./:@+-]+",value) else json.dumps(value)
+    replacement=f"{name}={encoded}"
+    output=[]; replaced=False
+    for line in existing.splitlines():
+        if re.match(rf"^\s*(?:export\s+)?{re.escape(name)}\s*=",line):
+            if not replaced: output.append(replacement); replaced=True
+        else: output.append(line)
+    if not replaced: output.append(replacement)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    temp_path=None
+    try:
+        with tempfile.NamedTemporaryFile("w",encoding="utf-8",dir=destination.parent,delete=False) as handle:
+            temp_path=Path(handle.name); handle.write("\n".join(output)+"\n")
+        os.chmod(temp_path,0o600)
+        os.replace(temp_path,destination)
+        os.chmod(destination,0o600)
+    finally:
+        if temp_path and temp_path.exists(): temp_path.unlink()
+
 def staged_guard(root):
  try: diff=git(root,"diff","--cached","--no-ext-diff","--unified=0")
  except (OSError,subprocess.TimeoutExpired): return False,["Unable to inspect staged changes."]
@@ -100,17 +139,31 @@ def staged_guard(root):
 
 def main():
  parser=argparse.ArgumentParser(description="Universal API and secrets integration agent")
- parser.add_argument("command",choices=["audit","template","guard"])
+ parser.add_argument("command",choices=["audit","template","guard","configure"])
+ parser.add_argument("--name"); parser.add_argument("--target",default=".env.local")
  parser.add_argument("--root",default="."); parser.add_argument("--output",default=".env.example"); parser.add_argument("--force",action="store_true")
  args=parser.parse_args(); root=Path(args.root).resolve()
  if args.command=="guard":
   ok,issues=staged_guard(root); print(json.dumps({"ok":ok,"findings":issues},indent=2)); return 0 if ok else 2
+ if args.command=="configure":
+  if not args.name or not re.fullmatch(r"[A-Z][A-Z0-9_]{2,}",args.name) or args.name.startswith("NEXT_PUBLIC_"):
+   print("Provide a valid server-side variable name with --name.",file=sys.stderr); return 2
+  target=Path(args.target)
+  if target.is_absolute() or not target.name.startswith(".env.") or not target.name.endswith(".local") or ".." in target.parts:
+   print("Target must be a local dotenv file such as .env.local or .env.development.local.",file=sys.stderr); return 2
+  try:
+   if input(f"Store {args.name} in {target.as_posix()}? Type SET to continue: ").strip()!="SET": return 2
+   value=getpass.getpass("Enter credential (input hidden): ")
+   configure_secret(root,args.name,target,value)
+  except (OSError,ValueError,subprocess.TimeoutExpired) as error:
+   print(f"Configuration refused: {error}",file=sys.stderr); return 2
+  print(json.dumps({"configured":args.name,"target":target.as_posix(),"value":"redacted","permissions":"0600"})); return 0
  report=audit(root)
  if args.command=="template":
   try: write_template(report,root/args.output,args.force)
   except (OSError,FileExistsError) as error: print(str(error),file=sys.stderr); return 2
   report["template_written"]=args.output
  print(json.dumps(report,indent=2))
- return 0  # Audit findings are informational; the staged guard blocks credential-shaped additions.
+ return 0  # Audit findings are informational; staged guard blocks credential-shaped additions.
 
 if __name__=="__main__": raise SystemExit(main())
