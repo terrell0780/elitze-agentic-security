@@ -1,0 +1,10 @@
+# Optional local commit guard. Install pre-commit, then run: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: elitze-secrets-staged-guard
+        name: ELITZE staged secrets guard
+        entry: python3 secret-agent/elitze_secrets_agent.py guard --root .
+        language: system
+        pass_filenames: false
+        always_run: true
