@@ -90,9 +90,9 @@
     "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "drizzle-kit": "0.31.10",
     "braces": "file:vendor/braces",
-    "eslint": "10.13.0",
+    "drizzle-kit": "0.31.10",
+    "eslint": "9.39.5",
     "eslint-config-next": "16.4.3",
     "fill-range": "7.1.1",
     "postcss": "8.5.29",
@@ -118,7 +118,7 @@
     "url": "https://github.com/terrell0780/elitze-agentic-security/issues"
   },
   "engines": {
-    "node": ">=24",
+    "node": "24.x",
     "npm": ">=10"
   }
 }
