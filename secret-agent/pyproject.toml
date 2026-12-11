@@ -1,0 +1,12 @@
+[project]
+name = "elitze-universal-secrets-agent"
+version = "0.1.0"
+description = "Local-first, provider-agnostic API and secrets integration audit CLI"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+elitze-secrets = "elitze_secrets_agent:main"
+
+[tool.setuptools]
+py-modules = ["elitze_secrets_agent"]
