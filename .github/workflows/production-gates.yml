@@ -41,6 +41,8 @@ jobs:
         run: npm run database-isolation-readiness:self-test
       - name: Security self-test
         run: npm run test
+      - name: SARA LLM Judge self-test
+        run: npm run sara:llm-judge:self-test
       - name: Authentication security self-test
         run: npm run auth:security-self-test
       - name: Data Bridge self-test

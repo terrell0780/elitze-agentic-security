@@ -12,6 +12,7 @@ import {
   isRagConfigured,
   searchRag,
 } from "@/lib/elitze-secure/rag";
+import { judgeAssistantAnswer } from "@/lib/elitze-secure/llm-judge";
 
 const bodySchema = z.object({
   message: z.string().trim().min(1).max(20_000),
@@ -292,6 +293,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const judge = await judgeAssistantAnswer({
+      gatewayUrl,
+      gatewayToken,
+      userPrompt: parsed.data.message,
+      assistantAnswer: answer,
+      retrievedEvidence: retrievedContext,
+    });
+
     const attachmentIds = parsed.data.attachmentIds ?? [];
     if (attachmentIds.length) {
       const owned = await db
@@ -333,6 +342,7 @@ export async function POST(request: NextRequest) {
         authorId: "elitze-assistant",
         authorType: "assistant",
         body: answer,
+        metadata: { llmJudge: judge },
       })
       .returning({
         id: teamMessages.id,
@@ -345,6 +355,7 @@ export async function POST(request: NextRequest) {
       answer,
       decision,
       retrievalState,
+      judge,
       sources: ragSources.map((source, index) => ({
         ...source,
         citation: `[RAG source ${index + 1}]`,
