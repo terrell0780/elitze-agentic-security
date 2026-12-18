@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/vercel-deployment-readiness.mjs && npm run build",
   "crons": [
     {
       "path": "/api/security/pentest",
