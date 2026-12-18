@@ -24,7 +24,7 @@ for (const cron of vercel.crons ?? []) {
     fail(`Cron path must be an absolute /api route: ${String(cron.path)}`);
     continue;
   }
-  if (typeof cron.schedule !== "string" || cron.schedule.trim().split(/\\s+/).length !== 5) {
+  if (typeof cron.schedule !== "string" || cron.schedule.trim().split(/\s+/).length !== 5) {
     fail(`Cron schedule must contain five cron fields for ${cron.path}.`);
   }
 
