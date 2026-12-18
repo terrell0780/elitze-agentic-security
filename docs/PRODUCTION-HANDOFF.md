@@ -16,13 +16,18 @@ All cleanup and readiness changes are isolated on the remediation branch until t
 
 ## CI evidence
 
-At commit `0451d62c95ec6f5eed5aa042d4a1bd8785dbb898`, GitHub Actions reported:
+At commit `913b6a96d5effb75e83c1a96e081c92ab8639b09`, GitHub Actions reported:
 
 - `Vercel deployment readiness`: **PASS**
 - `Secrets integration guard`: **PASS**
-- Locked dependency install, Vercel configuration validation, TypeScript, ESLint, production dependency audit, and Next.js production build: **PASS**
+- Locked dependency install: **PASS**
+- Cron-secret behavior self-test (preview optional; production missing/short/valid cases): **PASS**
+- Vercel configuration validation: **PASS**
+- TypeScript and ESLint: **PASS**
+- Production dependency audit (`npm audit --omit=dev --audit-level=high`): **PASS**
+- Next.js production build: **PASS**
 
-The follow-up cleanup commit adds explicit positive and negative tests for the production cron-secret gate. The workflows must run again against that final PR head before merge.
+The handoff document was updated after this successful run. Re-run the PR workflows against the final commit that includes this documentation update before merge; no executable code changed in that final documentation-only update.
 
 The older `Production gates` workflow is currently disabled manually in GitHub Actions. The new readiness workflow is active, but it does not replace every control in the old workflow's larger matrix. Re-enable the old workflow or migrate its remaining required tests before treating the complete release matrix as enforced.
 
