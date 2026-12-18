@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Test production cron-secret enforcement
+        run: npm run vercel:readiness:self-test
       - name: Validate Vercel deployment configuration
         run: node scripts/vercel-deployment-readiness.mjs
       - name: TypeScript
