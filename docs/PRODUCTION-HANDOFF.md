@@ -16,7 +16,7 @@ All cleanup and readiness changes are isolated on the remediation branch until t
 
 ## CI evidence
 
-At commit `913b6a96d5effb75e83c1a96e081c92ab8639b09`, GitHub Actions reported:
+At commit `bc2c2b24f6f4744a536b1adbf5a6dfd63b5fd6d2`, GitHub Actions reported:
 
 - `Vercel deployment readiness`: **PASS**
 - `Secrets integration guard`: **PASS**
@@ -27,7 +27,7 @@ At commit `913b6a96d5effb75e83c1a96e081c92ab8639b09`, GitHub Actions reported:
 - Production dependency audit (`npm audit --omit=dev --audit-level=high`): **PASS**
 - Next.js production build: **PASS**
 
-The handoff document was updated after this successful run. Re-run the PR workflows against the final commit that includes this documentation update before merge; no executable code changed in that final documentation-only update.
+The final PR-head workflow run completed successfully after the handoff documentation update. No executable code changed in the final documentation-only commit.
 
 The older `Production gates` workflow is currently disabled manually in GitHub Actions. The new readiness workflow is active, but it does not replace every control in the old workflow's larger matrix. Re-enable the old workflow or migrate its remaining required tests before treating the complete release matrix as enforced.
 
@@ -35,17 +35,11 @@ The older `Production gates` workflow is currently disabled manually in GitHub A
 
 ### Cron authentication
 
-The cron route requires `CRON_SECRET`. It was not present in the project-scoped Production environment-variable listing inspected during this work.
+The cron route requires `CRON_SECRET`. This is now configured as an encrypted, Production-only environment variable on the intended Next.js Vercel project. A fresh 48-byte random value was generated and stored directly in Vercel; it was not written to the repository or printed in this handoff.
 
-Before production promotion:
+The CI self-test verifies that Preview can omit the variable, Production rejects a missing or shorter-than-32-character value, and Production accepts a sufficiently long value. The existing production deployment predates this environment-variable change, so the new value is picked up by the next production deployment. After that deployment, verify the scheduled invocation authenticates and completes as expected.
 
-1. Generate a new random value, for example with `openssl rand -base64 48`.
-2. Add it as an encrypted `CRON_SECRET` in the intended Next.js Vercel project's **Production** environment.
-3. Never commit the value or copy the placeholder from `.env.example`.
-4. Verify a production build rejects a missing or shorter-than-32-character secret.
-5. Verify the scheduled invocation authenticates and completes as expected.
-
-Do not use a real production secret in Preview or Development unless that is explicitly intended.
+Do not copy the placeholder from `.env.example` or expose the generated value in logs, tickets, or source control.
 
 ### Vercel project ownership and routing
 
@@ -76,7 +70,8 @@ The runner HMAC secret must match between the control plane, runner, and GitHub 
 Before declaring the handoff production-complete, attach evidence for each applicable gate:
 
 - [ ] Intended Next.js Vercel project builds a real preview from the final PR commit.
-- [ ] Production `CRON_SECRET` is configured and the scheduled route is authenticated.
+- [x] Production `CRON_SECRET` is configured as an encrypted, Production-only variable on the intended Next.js project.
+- [ ] After the next production deployment, confirm the scheduled route authenticates and completes as expected.
 - [ ] Required Vercel environment variables are inventoried and verified without exporting or disclosing secret values.
 - [ ] Database migrations and production runtime-role checks pass against the intended production database.
 - [ ] Authentication and cross-tenant negative tests pass with separate tenant identities.
