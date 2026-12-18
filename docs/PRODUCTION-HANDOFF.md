@@ -37,11 +37,12 @@ The intended project is `terrell0780-elitze-agentic-security` (Next.js, Node.js 
 - `ELITZE_TEAM_SESSION_SECRET_ACTIVE`: encrypted, Production-only.
 - `ELITZE_INTERNAL_API_KEY_ACTIVE`: encrypted, Production-only.
 - `ELITZE_EVIDENCE_SIGNING_SECRET`: encrypted, Production-only.
+- `ELITZE_WORKLOAD_TOKEN_SIGNING_SECRET`: encrypted, Production-only for MCP workload-token signing.
 - `ELITZE_ALLOWED_ORIGINS`: canonical ELITZE production origins.
 - `ELITZE_EMAIL_PROVIDER` and `ELITZE_EMAIL_FROM`: Resend and the verified `elitze.info` sender identity.
 - `RESEND_API_KEY`: encrypted, Production-only; new sending-only key restricted to the verified `elitze.info` domain.
 
-Separate encrypted values for the authentication, team-session, internal API, and evidence-signing secrets were added for Preview, scoped only to `remediation/vercel-deployment-hardening`. Production and Preview do not share these generated secrets. No secret values are stored in this repository or this handoff.
+Separate encrypted values for authentication, team-session, internal API, evidence signing, and workload-token signing were added for Preview, scoped only to `remediation/vercel-deployment-hardening`. Production and Preview do not share these generated secrets. No secret values are stored in this repository or this handoff.
 
 The Resend sending key is not included in Preview. The authenticated cron secret remains Production-only.
 
@@ -75,7 +76,7 @@ Before declaring the handoff production-complete, attach evidence for each appli
 
 - [x] Latest remediation branch has a READY Preview deployment for commit `e8b42a9`.
 - [x] Production `CRON_SECRET` is configured as an encrypted, Production-only variable.
-- [x] Core authentication, team-session, internal API, evidence-signing, allowed-origin, and Resend production configuration is present in Vercel.
+- [x] Core authentication, team-session, internal API, evidence-signing, workload-token signing, allowed-origin, and Resend production configuration is present in Vercel.
 - [ ] Redeploy Preview after the latest environment changes and smoke-test it.
 - [ ] Identify/provision the correct production PostgreSQL database, configure least-privilege connection URLs, apply migrations, and pass runtime-role/RLS checks.
 - [ ] After a future Production deployment, verify the scheduled route authenticates and completes.
