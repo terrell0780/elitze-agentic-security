@@ -132,6 +132,8 @@ It is relevant to organizations adopting:
 - [Defense Fabric](docs/ELITZE-DEFENSE-FABRIC.md)
 - [Tamper-evident evidence architecture](docs/ELITZE-TAMPER-EVIDENT-EVIDENCE.md)
 - [Enterprise security control status](docs/ENTERPRISE-SECURITY-CONTROL-STATUS.md)
+- [Production handoff and release gates](docs/PRODUCTION-HANDOFF.md)
+- [Canonical production security state](docs/LOCKED-PRODUCTION-STATE.md)
 - [Security reporting](SECURITY.md)
 - [Contribution guide](CONTRIBUTING.md)
 
