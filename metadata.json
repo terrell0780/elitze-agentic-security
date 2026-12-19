@@ -1,0 +1,6 @@
+{
+  "name": "Elitze Agentic Security Studio",
+  "description": "Enterprise code vulnerability analyzer and RCE patch remediation platform for agentic systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
